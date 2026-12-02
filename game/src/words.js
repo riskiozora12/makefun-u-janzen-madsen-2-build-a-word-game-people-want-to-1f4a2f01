@@ -1,0 +1,397 @@
+// WISP — Don't Finish the Word.
+// words.js: the game's own word list, written by hand. Common English
+// words, 4 to 8 letters, no proper nouns. The trie in trie.js is built
+// from this list, so these words are the whole world the game can play in.
+// They are grouped by first letter; the list is one flat array at the end.
+
+// A — the largest family; keep them everyday words a player would know.
+const WORDS_A = [
+  'ABLE', 'ABOUT', 'ABOVE', 'ABSENT', 'ACCENT', 'ACCEPT', 'ACCESS', 'ACCORD',
+  'ACCUSE', 'ACROSS', 'ACTION', 'ACTIVE', 'ACTOR', 'ACTUAL', 'ADAPT', 'ADMIT',
+  'ADOPT', 'ADULT', 'ADVICE', 'ADVISE', 'AFFAIR', 'AFFECT', 'AFFORD', 'AFRAID',
+  'AFTER', 'AGAIN', 'AGENT', 'AGREE', 'AHEAD', 'ALARM', 'ALBUM', 'ALERT',
+  'ALIKE', 'ALIVE', 'ALLOW', 'ALMOST', 'ALONE', 'ALONG', 'ALOUD', 'ALPHA',
+  'ALREADY', 'ALSO', 'ALTER', 'ALWAYS', 'AMBER', 'AMEND', 'AMONG', 'AMOUNT',
+  'AMPLE', 'ANCHOR', 'ANCIENT', 'ANGER', 'ANGLE', 'ANGRY', 'ANIMAL', 'ANKLE',
+  'ANNUAL', 'ANOTHER', 'ANSWER', 'ANTIQUE', 'ANXIOUS', 'APART', 'APPEAL',
+  'APPEAR', 'APPLE', 'APPLY', 'APRON', 'ARCADE', 'ARENA', 'ARGUE', 'ARISE',
+  'ARMED', 'ARMOR', 'AROUND', 'ARRANGE', 'ARREST', 'ARRIVE', 'ARROW', 'ARTIST',
+  'ASIDE', 'ASLEEP', 'ASPECT', 'ASSAULT', 'ASSERT', 'ASSESS', 'ASSET', 'ASSIGN',
+  'ASSIST', 'ASSUME', 'ASSURE', 'ATHLETE', 'ATLAS', 'ATOM', 'ATTACH', 'ATTACK',
+  'ATTEMPT', 'ATTEND', 'ATTIC', 'ATTRACT', 'AUGUST', 'AUNT', 'AUTHOR', 'AUTUMN',
+  'AVENUE', 'AVERAGE', 'AVOID', 'AWAKE', 'AWARD', 'AWARE', 'AWFUL'
+];
+
+// B — everyday words; the B family runs long, so keep the common ones.
+const WORDS_B = [
+  'BABY', 'BACK', 'BADGE',  'BAKE', 'BALANCE', 'BALL', 'BANANA',
+  'BAND', 'BANK',  'BARE', 'BARGAIN', 'BARK', 'BARN', 'BARREL',
+  'BASE', 'BASIC', 'BASKET', 'BATH', 'BATTLE',  'BEACH', 'BEAM',
+  'BEAN', 'BEAR', 'BEARD', 'BEAST', 'BEAT', 'BEAUTY', 'BECOME', 
+   'BEEF', 'BEEN', 'BEER', 'BEFORE', 'BEGIN', 'BEHAVE', 'BEHIND',
+  'BEING', 'BELIEF', 'BELL', 'BELONG', 'BELOW', 'BELT', 'BENCH', 'BEND',
+  'BENEFIT', 'BERRY', 'BESIDE', 'BEST', 'BETTER', 'BIBLE',  
+  'BILL', 'BIRD', 'BIRTH',  'BITE', 'BLACK', 'BLADE', 'BLAME',
+  'BLANK', 'BLAST', 'BLEND', 'BLESS', 'BLIND', 'BLOCK', 'BLOOD', 'BLOOM',
+  'BLUE', 'BOARD', 'BOAT', 'BODY', 'BOIL', 'BOLD', 'BOLT', 'BOMB',
+  'BOND', 'BONE', 'BOOK', 'BOOST', 'BOOT', 'BORDER', 'BORE', 'BORN',
+  'BORROW', 'BOSS', 'BOTH', 'BOTTLE', 'BOTTOM', 'BOUGHT', 'BOUND', 'BOWL',
+    'BRAIN', 'BRANCH', 'BRAND', 'BRAVE', 'BREAD', 'BREAK',
+  'BREATH', 'BREEZE', 'BRICK', 'BRIDGE', 'BRIEF', 'BRIGHT', 'BRING', 'BROAD',
+  'BROKE', 'BROTHER', 'BROWN', 'BRUSH', 'BUBBLE', 'BUCKET', 'BUDGET', 'BUILD',
+  'BULB', 'BULK', 'BULL', 'BUMP', 'BUNCH', 'BURDEN', 'BURN', 'BURST',
+  'BURY',  'BUSH', 'BUSY',  'BUTTER', 'BUTTON', 
+   'BYTE'
+];
+
+// C — the workhorse letter: many short, useful words.
+const WORDS_C = [
+  'CABIN', 'CABLE', 'CAKE', 'CALM', 'CAMERA', 'CAMP',  'CANAL',
+  'CANCEL', 'CANDLE', 'CANDY', 'CANVAS',  'CAPABLE', 'CAPITAL', 'CAPTAIN',
+   'CARBON', 'CARD', 'CARE', 'CAREER', 'CARGO', 'CARRY', 'CART',
+  'CASE', 'CASH', 'CAST', 'CASTLE',  'CATCH', 'CATTLE', 'CAUSE',
+  'CEILING', 'CELL', 'CENT', 'CENTER', 'CENTURY', 'CHAIN', 'CHAIR', 'CHANCE',
+  'CHANGE', 'CHANNEL', 'CHAOS', 'CHAPTER', 'CHARGE', 'CHARM', 'CHART', 'CHASE',
+  'CHEAP', 'CHECK', 'CHEESE', 'CHEF', 'CHEMICAL', 'CHEST', 'CHICKEN', 'CHIEF',
+  'CHILD', 'CHILL', 'CHIP', 'CHOICE', 'CHOOSE', 'CHOP', 'CHOSEN', 'CHURCH',
+  'CIRCLE', 'CITIZEN', 'CITY', 'CIVIL', 'CLAIM', 'CLASS', 'CLEAN', 'CLEAR',
+  'CLERK', 'CLEVER', 'CLICK', 'CLIENT', 'CLIFF', 'CLIMB', 'CLINIC', 'CLOCK',
+  'CLOSE', 'CLOTH', 'CLOUD', 'CLUB', 'COACH', 'COAST', 'COAT', 'CODE',
+  'COFFEE', 'COIN', 'COLD', 'COLLEGE', 'COLOR', 'COLUMN', 'COMBAT', 'COME',
+  'COMFORT', 'COMIC', 'COMMAND', 'COMMENT', 'COMMON', 'COMPANY', 'COMPARE', 'COMPETE',
+  'COMPLETE', 'COMPLEX', 'COMPOSE', 'COMPUTER', 'CONCEPT', 'CONCERN', 'CONCERT', 
+  'CONDUCT', 'CONFIRM', 'CONNECT', 'CONSENT', 'CONSIDER', 'CONSIST', 'CONTACT', 'CONTAIN',
+  'CONTENT', 'CONTEST', 'CONTEXT', 'CONTROL', 'COOK', 'COOL', 'COPPER', 'COPY',
+  'CORD', 'CORE', 'CORN', 'CORNER', 'CORRECT', 'COST', 'COTTON', 'COUCH',
+  'COULD', 'COUNT', 'COUNTRY', 'COUNTY', 'COUPLE', 'COURAGE', 'COURSE', 'COURT',
+  'COVER', 'CRACK', 'CRAFT', 'CRASH', 'CRAZY', 'CREAM', 'CREATE', 'CREDIT',
+  'CREEK', 'CREW', 'CRIME', 'CRISIS', 'CRITIC', 'CROP', 'CROSS', 'CROWD',
+  'CRUCIAL',  'CULTURE',  'CURE', 'CURIOUS', 'CURRENT', 'CURTAIN',
+  'CURVE', 'CUSTOM',  'CYCLE'
+];
+
+// D — solid, everyday words.
+const WORDS_D = [
+   'DAILY', 'DAIRY', 'DAMAGE', 'DANCE', 'DANGER', 'DARE', 'DARK',
+  'DATA', 'DATE', 'DAUGHTER', 'DAWN',  'DEAD', 'DEAL', 'DEAR',
+  'DEATH', 'DEBATE', 'DEBT', 'DECIDE', 'DECISION', 'DECLARE', 'DECREASE', 'DEEP',
+  'DEER', 'DEFEAT', 'DEFEND', 'DEFINE', 'DEGREE', 'DELAY', 'DELIVER', 'DEMAND',
+   'DENY', 'DEPART', 'DEPEND', 'DEPOSIT', 'DESCRIBE', 'DESERT', 'DESIGN',
+  'DESK', 'DESPITE', 'DETAIL', 'DETECT',  'DEVELOP', 'DEVICE', 'DEVOTE',
+  'DIAGRAM', 'DIALOG', 'DIAMOND', 'DIARY',   'DIET', 'DIFFER',
+  'DIGITAL',  'DINING', 'DINNER', 'DIRECT', 'DIRTY', 'DISCOVER', 'DISCUSS',
+  'DISEASE', 'DISH', 'DISK', 'DISPLAY', 'DISTANCE', 'DISTINCT', 'DISTRICT', 'DIVE',
+  'DIVIDE',  'DOCTOR',  'DOLLAR', 'DOOR', 'DOUBLE', 'DOUBT',
+  'DOWN', 'DOZEN', 'DRAFT', 'DRAG', 'DRAMA', 'DRAW', 'DREAM', 'DRESS',
+  'DRIFT', 'DRILL', 'DRINK', 'DRIVE', 'DROP', 'DRUM',  'DUCK',
+   'DULL', 'DURING', 'DUST', 'DUTY', 'DWELL'
+];
+
+// E — many common words; keep the everyday ones.
+const WORDS_E = [
+  'EACH',  'EARLY', 'EARN', 'EARTH', 'EASE', 'EAST', 'EASY',
+   'ECHO', 'EDGE', 'EDIT', 'EDITOR',  'EFFECT', 'EFFORT',
+   'EIGHT', 'EITHER', 'ELBOW', 'ELDER', 'ELECT', 'ELEGANT', 'ELEMENT',
+  'ELEPHANT', 'ELEVATOR', 'ELITE', 'ELSE', 'EMAIL', 'EMERGE', 'EMOTION', 'EMPIRE',
+  'EMPLOY', 'EMPTY', 'ENABLE',  'ENEMY', 'ENERGY', 'ENGAGE', 'ENGINE',
+  'ENGLISH', 'ENJOY', 'ENOUGH', 'ENSURE', 'ENTER', 'ENTIRE', 'ENTRY', 'ENVELOPE',
+  'EPISODE', 'EQUAL', 'EQUIP',  'ERROR', 'ESCAPE', 'ESSAY', 
+   'ESTATE', 'ESTIMATE', 'ETHICS', 'EVEN', 'EVENING', 'EVENT', 'EVERY',
+  'EVIDENCE', 'EVIL', 'EVOLVE', 'EXACT', 'EXAM', 'EXAMPLE', 'EXCEED', 'EXCEPT',
+  'EXCHANGE', 'EXCITE', 'EXCUSE',  'EXERCISE', 'EXHAUST', 'EXHIBIT', 'EXIST',
+  'EXIT', 'EXPAND', 'EXPECT', 'EXPENSE', 'EXPERT', 'EXPLAIN', 'EXPLODE', 'EXPORT',
+  'EXPOSE', 'EXPRESS', 'EXTEND', 'EXTRA', 'EXTREME'
+];
+
+// F — a friendly letter with many short words.
+const WORDS_F = [
+  'FACE', 'FACT', 'FACTOR', 'FAIL', 'FAIR', 'FAITH', 'FALL', 'FALSE',
+  'FAME', 'FAMILY', 'FAMOUS',  'FANCY',  'FARM', 'FASHION',
+  'FAST',  'FATE', 'FATHER', 'FAULT', 'FAVOR', 'FEAR', 'FEAST',
+  'FEATHER', 'FEDERAL',  'FEED', 'FEEL', 'FEELING', 'FELLOW', 'FEMALE',
+  'FENCE', 'FEVER',  'FICTION', 'FIELD', 'FIERCE', 'FIGHT', 'FIGURE',
+  'FILE', 'FILL', 'FILM', 'FINAL', 'FINANCE', 'FIND', 'FINE', 'FINGER',
+  'FINISH', 'FIRE', 'FIRM', 'FIRST', 'FISH',   'FLAG',
+  'FLAME', 'FLASH', 'FLAT', 'FLAVOR', 'FLEET', 'FLESH', 'FLIGHT', 'FLOAT',
+  'FLOOD', 'FLOOR', 'FLOW', 'FLOWER', 'FLUENT', 'FLUID',  'FOCUS',
+   'FOLD', 'FOLK', 'FOLLOW', 'FOOD', 'FOOL', 'FOOT', 
+  'FORCE', 'FOREIGN', 'FOREST', 'FORGET', 'FORK', 'FORM', 'FORMAL', 'FORMER',
+  'FORTH', 'FORTUNE', 'FORWARD', 'FOUND', 'FOUR', 'FRAME', 'FREE', 'FREEDOM',
+  'FREEZE', 'FREQUENT', 'FRESH', 'FRIEND', 'FRONT', 'FROST', 'FRUIT', 'FUEL',
+  'FULL',  'FUNCTION', 'FUND', 'FUNNY', 'FUTURE'
+];
+
+// G — good, common words.
+const WORDS_G = [
+  'GAIN', 'GALAXY', 'GAME',  'GARAGE', 'GARDEN',  'GATE',
+  'GATHER', 'GAVE', 'GEAR',  'GENERAL', 'GENEROUS', 'GENIUS', 'GENTLE',
+   'GHOST', 'GIANT', 'GIFT', 'GIRL', 'GIVE', 'GLAD', 'GLANCE',
+  'GLASS', 'GLEAM', 'GLIDE', 'GLOBAL', 'GLOBE', 'GLORY', 'GLOVE', 'GLOW',
+   'GOAL', 'GOAT',  'GOLD', 'GOLDEN', 'GOLF', 'GONE',
+  'GOOD',  'GOVERN', 'GRAB', 'GRACE', 'GRADE', 'GRADUAL', 'GRAIN',
+  'GRAND', 'GRANT', 'GRAPE', 'GRAPH', 'GRASP', 'GRASS', 'GRATEFUL', 'GRAVE',
+  'GRAY', 'GREAT', 'GREEN', 'GREET', 'GREW', 'GRID', 'GRIEF', 'GRIN',
+  'GRIP', 'GROCERY', 'GROUND', 'GROUP', 'GROW', 'GROWTH', 'GUARD', 'GUESS',
+  'GUEST', 'GUIDE', 'GUILT', 'GUITAR', 'GULF'
+];
+
+// H — many useful everyday words.
+const WORDS_H = [
+  'HABIT', 'HAIR', 'HALF', 'HALL', 'HAND', 'HANDLE', 'HANG', 'HAPPEN',
+  'HAPPY', 'HARBOR', 'HARD', 'HARM',  'HATE', 'HAVE', 'HAZARD',
+   'HEAD', 'HEALTH', 'HEALTHY', 'HEAR', 'HEART', 'HEAT', 'HEAVY',
+  'HEDGE', 'HEIGHT', 'HELD', 'HELLO', 'HELP',  'HERE', 'HERO',
+  'HERS', 'HIDDEN', 'HIDE', 'HIGH', 'HIGHWAY', 'HILL',  'HINT',
+  'HIRE',  'HISTORY',  'HOBBY', 'HOLD', 'HOLE', 'HOLIDAY',
+  'HOLLOW', 'HOLY', 'HOME', 'HONEST', 'HONEY', 'HONOR', 'HOOK', 'HOPE',
+  'HORIZON', 'HORN', 'HORSE', 'HOSPITAL', 'HOST',  'HOTEL', 'HOUR',
+  'HOUSE',  'HUGE', 'HUMAN', 'HUMBLE', 'HUMOR', 'HUNDRED', 'HUNT',
+  'HURRY', 'HURT', 'HUSBAND'
+];
+
+// I — short words, many starting with IM/IN.
+const WORDS_I = [
+   'ICON', 'IDEA', 'IDEAL', 'IDENTIFY', 'IDLE',  'IGNORE',
+   'IMAGE', 'IMAGINE',  'IMPACT', 'IMPORT',  'IMPOSE',
+  'IMPROVE',  'INCH', 'INCIDENT', 'INCLUDE', 'INCOME', 'INCREASE', 'INDEED',
+  'INDEX', 'INDICATE', 'INDOOR', 'INDUSTRY', 'INFANT',   
+  'INFORM',  'INHERIT', 'INITIAL', 'INJURY', 'INNER', 'INNOCENT', 'INPUT',
+  'INQUIRY', 'INSECT', 'INSIDE', 'INSIGHT', 'INSIST', 'INSPIRE', 'INSTALL', 'INSTANCE',
+  'INSTANT', 'INSTEAD',  'INSULT',  'INTEND', 'INTENSE', 'INTENT',
+  'INTEREST', 'INTERNAL', 'INTERNET',  'INTO',  'INVENT', 'INVEST',
+  'INVITE', 'INVOLVE', 'IRON', 'ISLAND', 'ISSUE',  'ITEM'
+];
+
+// J — a small family; keep the common ones.
+const WORDS_J = [
+  'JACK', 'JACKET', 'JAIL',  'JANUARY', 'JAPAN', 'JAZZ', 'JEAN',
+  'JELLY', 'JEWEL',  'JOIN', 'JOKE', 'JOURNAL', 'JOURNEY', 
+  'JUDGE', 'JUICE', 'JULY', 'JUMP', 'JUNE', 'JUNGLE', 'JUNIOR', 'JUNK',
+  'JUST', 'JUSTICE'
+];
+
+// K — another small family.
+const WORDS_K = [
+  'KEEP',  'KICK',  'KILL', 'KIND', 'KING', 'KINGDOM',
+  'KISS', 'KITCHEN', 'KNEE', 'KNIFE', 'KNOCK', 'KNOW'
+];
+
+// L — a long family of everyday words.
+const WORDS_L = [
+   'LABEL', 'LABOR', 'LACK', 'LADDER', 'LADY', 'LAKE', 'LAMP',
+  'LAND',  'LANGUAGE', 'LARGE', 'LARGELY', 'LAST', 'LATE', 'LATER',
+  'LAUGH', 'LAUNCH',  'LAWN', 'LAWYER',  'LAYER', 'LAZY',
+  'LEAD', 'LEADER', 'LEAF', 'LEAGUE', 'LEAN', 'LEARN', 'LEAST', 'LEATHER',
+  'LEAVE', 'LECTURE', 'LEFT',  'LEGAL', 'LEGEND', 'LEMON', 'LEND',
+  'LENGTH', 'LESS', 'LESSON',  'LETTER', 'LEVEL', 'LIBERAL', 'LIBRARY',
+  'LICENSE',  'LIFE', 'LIFT', 'LIGHT', 'LIKE', 'LIKELY', 'LIMIT',
+  'LINE', 'LINK', 'LION',  'LIQUID', 'LIST', 'LISTEN', 
+  'LITTLE', 'LIVE', 'LOAD', 'LOAN', 'LOCAL', 'LOCATE', 'LOCK', 
+  'LOGIC', 'LONELY', 'LONG', 'LOOK', 'LOOSE', 'LOSE', 'LOSS', 
+  'LOUD', 'LOVE',  'LUCK', 'LUGGAGE', 'LUNCH', 'LUNG'
+];
+
+// M — a long family.
+const WORDS_M = [
+  'MACHINE',  'MAGAZINE', 'MAGIC', 'MAIL', 'MAIN', 'MAINTAIN', 'MAJOR',
+  'MAKE', 'MALE', 'MALL',  'MANAGE', 'MANNER', 'MANUAL', 'MANY',
+   'MARCH', 'MARGIN', 'MARINE', 'MARK', 'MARKET', 'MARRIAGE', 'MARRY',
+  'MASK', 'MASS', 'MASTER', 'MATCH', 'MATERIAL', 'MATH', 'MATTER', 
+  'MAYBE', 'MAYOR', 'MEAL', 'MEAN', 'MEANT', 'MEASURE', 'MEAT',
+  'MEDIA', 'MEDICAL', 'MEDIUM', 'MEET', 'MEETING', 'MEMBER', 'MEMORY', 'MENTAL',
+  'MENTION', 'MENU', 'MERE', 'MERELY', 'MESSAGE', 'METAL', 'METHOD', 'MIDDLE',
+  'MIGHT', 'MILD', 'MILE', 'MILK', 'MILL', 'MIND', 'MINE', 'MINERAL',
+  'MINIMUM', 'MINOR', 'MINUTE', 'MIRROR', 'MISS', 'MISTAKE',  'MODE',
+  'MODEL', 'MODERN', 'MODEST', 'MOMENT', 'MONEY', 'MONITOR', 'MONTH', 'MOOD',
+  'MOON', 'MORAL', 'MORE', 'MORNING', 'MORTAL', 'MOST', 'MOTHER', 'MOTION',
+  'MOTOR', 'MOUNTAIN', 'MOUSE', 'MOUTH', 'MOVE', 'MOVIE', 'MUCH', 'MULTIPLE',
+  'MURDER', 'MUSCLE', 'MUSEUM', 'MUSIC', 'MUST', 'MUTUAL',  'MYSELF',
+  'MYSTERY'
+];
+
+// N — solid everyday words.
+const WORDS_N = [
+  'NAIL', 'NAME', 'NARROW', 'NATION', 'NATIONAL', 'NATIVE', 'NATURAL', 'NATURE',
+  'NAVY', 'NEAR', 'NEARLY', 'NEAT',  'NECK', 'NEED', 'NEEDLE',
+  'NEGATIVE', 'NEIGHBOR', 'NEITHER', 'NERVE',  'NETWORK', 'NEUTRAL', 'NEVER',
+   'NEWS', 'NEXT', 'NICE', 'NIGHT', 'NINE',  'NOBLE',
+  'NOBODY',  'NOISE', 'NONE', 'NOON', 'NORMAL', 'NORTH', 'NOSE',
+   'NOTE', 'NOTHING', 'NOTICE', 'NOTION', 'NOVEL',  'NUCLEAR',
+  'NUMBER', 'NURSE'
+];
+
+// O — everyday words.
+const WORDS_O = [
+   'OCEAN', 'OCTOBER',    'OFFER', 'OFFICE',
+  'OFFICER', 'OFFICIAL', 'OFTEN',     'ONCE',
+   'ONLY', 'ONTO', 'OPEN', 'OPERA', 'OPERATE', 'OPINION', 
+  'OPPOSE', 'OPTION',  'ORAL', 'ORANGE', 'ORDER', 'ORDINARY', 'ORGAN',
+  'ORGANIC', 'ORIGIN', 'OTHER', 'OUGHT',   'OUTCOME',
+  'OUTDOOR', 'OUTER', 'OUTPUT', 'OUTSIDE', 'OVEN', 'OVER',  
+  'OWNER'
+];
+
+// P — a long family of useful words.
+const WORDS_P = [
+  'PACE', 'PACK', 'PAGE', 'PAIN', 'PAINT', 'PAIR', 'PALACE', 'PALE',
+  'PANEL', 'PANIC', 'PAPER', 'PARENT', 'PARK', 'PART', 'PARTNER', 'PARTY',
+  'PASS', 'PASSAGE', 'PAST', 'PATH', 'PATIENT', 'PATTERN', 'PAUSE', 
+  'PEACE', 'PEAK', 'PEAR',  'PENCIL', 'PEOPLE', 'PEPPER', 
+  'PERFECT', 'PERFORM', 'PERHAPS', 'PERIOD',  'PERMIT', 'PERSON', 'PERSUADE',
+   'PHASE', 'PHONE', 'PHOTO', 'PHRASE', 'PHYSICAL', 'PIANO', 'PICK',
+  'PICTURE', 'PIECE',  'PILOT',  'PINK', 'PIPE', 'PITCH',
+  'PITY', 'PLACE', 'PLAIN', 'PLAN', 'PLANE', 'PLANET', 'PLANT', 'PLASTIC',
+  'PLATE', 'PLATFORM', 'PLAY', 'PLEASANT', 'PLEASE', 'PLEASURE', 'PLENTY', 'PLOT',
+  'PLUS', 'POCKET', 'POEM', 'POET', 'POINT', 'POISON', 'POLICE', 'POLICY',
+  'POLITE',  'POND', 'POOL', 'POOR', 'POPULAR',  'PORT',
+  'POSE', 'POSITION', 'POSITIVE', 'POSSESS', 'POSSIBLE', 'POST',  'POTATO',
+   'POUND', 'POUR', 'POWDER', 'POWER',  'PRACTICE', 'PRAISE',
+  'PRAY', 'PRECIOUS', 'PREDICT', 'PREFER', 'PREPARE', 'PRESENT',  'PRESS',
+  'PRESSURE', 'PRETTY', 'PREVENT', 'PREVIOUS', 'PRICE', 'PRIDE', 'PRIEST', 'PRIMARY',
+  'PRIME', 'PRINCE',  'PRINT', 'PRIOR', 'PRISON', 'PRIVATE', 'PRIZE',
+  'PROBABLY', 'PROBLEM', 'PROCEED', 'PROCESS', 'PRODUCE', 'PRODUCT',  'PROFILE',
+  'PROFIT', 'PROGRAM', 'PROJECT', 'PROMISE', 'PROMPT', 'PROOF', 'PROPER', 'PROPERTY',
+  'PROPOSAL', 'PROTECT', 'PROUD', 'PROVE', 'PROVIDE', 'PUBLIC', 'PUBLISH', 'PULL',
+  'PULSE', 'PUMP', 'PUNCH', 'PUPIL', 'PURCHASE', 'PURE', 'PURPOSE', 'PURSUE',
+  'PUSH'
+];
+
+// Q — a small family; every Q word here is one a player would know.
+const WORDS_Q = [
+  'QUALITY', 'QUANTITY', 'QUARTER', 'QUEEN', 'QUESTION', 'QUICK', 'QUIET',
+  'QUILT', 'QUITE', 'QUIZ', 'QUOTE'
+];
+
+// R — a long family.
+const WORDS_R = [
+  'RABBIT', 'RACE', 'RADIO', 'RAIL', 'RAIN', 'RAISE', 'RANGE', 'RANK',
+  'RAPID', 'RARE', 'RATE', 'RATHER',  'REACH', 'REACT', 'READ',
+  'READY', 'REAL', 'REALITY', 'REALIZE', 'REALLY', 'REASON', 'RECEIVE', 'RECENT',
+  'RECIPE',  'RECORD', 'RECOVER',  'REDUCE', 'REFER', 'REFLECT',
+  'REFORM', 'REFUSE', 'REGARD', 'REGION', 'REGISTER', 'REGULAR', 'REGULATE', 'REJECT',
+  'RELATE', 'RELAX', 'RELEASE', 'RELEVANT', 'RELIEF', 'RELIGION', 'RELY', 'REMAIN',
+  'REMARK', 'REMEMBER', 'REMIND', 'REMOTE', 'REMOVE', 'RENT', 'REPAIR', 'REPEAT',
+  'REPLACE', 'REPLY', 'REPORT',  'REPUBLIC', 'REQUEST', 'REQUIRE', 'RESCUE',
+  'RESEARCH', 'RESERVE', 'RESIDENT', 'RESIST', 'RESOLVE', 'RESORT', 'RESOURCE', 'RESPECT',
+  'RESPOND', 'REST', 'RESULT', 'RETAIN', 'RETIRE', 'RETURN', 'REVEAL', 'REVENUE',
+  'REVIEW', 'REWARD', 'RICE', 'RICH', 'RIDE', 'RIDGE', 'RIGHT', 'RING',
+  'RISE', 'RISK', 'RIVER', 'ROAD', 'ROAST', 'ROCK', 'ROLE', 'ROLL',
+  'ROOF', 'ROOM', 'ROOT', 'ROPE', 'ROSE', 'ROUGH', 'ROUND', 'ROUTE',
+   'ROYAL',  'RUDE', 'RUIN', 'RULE',  'RURAL',
+  'RUSH'
+];
+
+// S — the longest family; keep the common ones.
+const WORDS_S = [
+   'SAFE', 'SAID', 'SAIL', 'SALAD', 'SALE', 'SALT', 'SAME',
+  'SAMPLE', 'SAND',  'SAVE',  'SCALE', 'SCARCE', 'SCATTER',
+  'SCENE', 'SCHEME', 'SCHOOL', 'SCIENCE', 'SCORE', 'SCRAP', 'SCREEN', 
+  'SEARCH', 'SEASON', 'SEAT', 'SECOND', 'SECRET', 'SECTION', 'SECTOR', 'SECURE',
+   'SEED', 'SEEK', 'SEEM', 'SEGMENT', 'SEIZE', 'SELECT', 'SELF',
+  'SELL', 'SEND', 'SENIOR', 'SENSE', 'SENT', 'SENTENCE', 'SEPARATE', 'SERIES',
+  'SERIOUS', 'SERVE', 'SERVICE', 'SESSION',  'SETTLE', 'SEVEN', 'SEVERAL',
+  'SEVERE',  'SHADE', 'SHADOW', 'SHAKE', 'SHALL', 'SHAME', 'SHAPE',
+  'SHARE', 'SHARP',  'SHEEP', 'SHEET', 'SHELF', 'SHELL', 'SHELTER',
+  'SHIFT', 'SHINE', 'SHIP', 'SHIRT', 'SHOCK', 'SHOE', 'SHOOT', 'SHOP',
+  'SHORE', 'SHORT', 'SHOT', 'SHOULD', 'SHOULDER', 'SHOUT', 'SHOW', 'SHOWER',
+  'SHUT',  'SICK', 'SIDE', 'SIGHT', 'SIGN', 'SIGNAL', 'SILENCE',
+  'SILK', 'SILLY', 'SILVER', 'SIMILAR', 'SIMPLE', 'SINCE', 'SING', 'SINGLE',
+  'SINK',  'SISTER',  'SITE',   'SIZE',
+  'SKILL', 'SKIN', 'SKIRT',  'SLEEP', 'SLICE', 'SLIDE', 'SLIGHT',
+  'SLIP', 'SLOPE', 'SLOW', 'SMALL', 'SMART', 'SMELL', 'SMILE', 'SMOKE',
+  'SMOOTH', 'SNAKE', 'SNOW',  'SOAP', 'SOCIAL', 'SOCIETY', 'SOCK',
+  'SOFT', 'SOIL', 'SOLAR', 'SOLDIER', 'SOLID', 'SOLVE', 'SOME', 
+  'SONG', 'SOON', 'SORRY', 'SORT', 'SOUL', 'SOUND', 'SOUP', 'SOURCE',
+  'SOUTH', 'SPACE', 'SPARE', 'SPEAK', 'SPECIAL', 'SPECIES', 'SPECIFIC', 'SPEECH',
+  'SPEED', 'SPELL', 'SPEND', 'SPIRIT', 'SPITE', 'SPLIT', 'SPOKE', 'SPORT',
+  'SPOT', 'SPREAD', 'SPRING', 'SQUARE', 'STABLE', 'STAFF', 'STAGE', 'STAIR',
+  'STAND', 'STAR', 'START', 'STATE', 'STATION', 'STAY', 'STEADY', 'STEAK',
+  'STEAL', 'STEAM', 'STEEL', 'STEEP', 'STEER', 'STEP', 'STICK', 'STILL',
+  'STOCK', 'STOMACH', 'STONE', 'STOOD', 'STOP', 'STORE', 'STORM', 'STORY',
+  'STOVE', 'STRAIGHT', 'STRANGE', 'STREAM', 'STREET', 'STRENGTH', 'STRESS', 'STRETCH',
+  'STRICT', 'STRIKE', 'STRING', 'STRIP', 'STRONG',  'STRUGGLE', 'STUDENT',
+  'STUDIO', 'STUDY', 'STUFF', 'STUPID', 'STYLE', 'SUBJECT', 'SUBMIT', 
+  'SUBTLE', 'SUCCEED', 'SUCCESS', 'SUCH', 'SUDDEN', 'SUFFER', 'SUGAR', 'SUGGEST',
+  'SUIT', 'SUMMER',  'SUPER', 'SUPPLY', 'SUPPORT', 'SUPPOSE', 'SURE',
+  'SURFACE', 'SURPRISE', 'SURROUND', 'SURVEY', 'SURVIVE', 'SUSPECT', 'SWALLOW', 'SWAP',
+  'SWEAR', 'SWEAT', 'SWEEP', 'SWEET', 'SWIM', 'SWING', 'SWITCH', 'SYMBOL',
+  'SYSTEM'
+];
+
+// T — a long family.
+const WORDS_T = [
+  'TABLE', 'TAIL', 'TAKE', 'TALE', 'TALK', 'TALL', 'TANK', 'TAPE',
+  'TARGET', 'TASK', 'TASTE',   'TEACH', 'TEACHER', 'TEAM',
+  'TEAR',  'TEEN', 'TELL',  'TEMPLE',  
+  'TEND', 'TENNIS', 'TENSION', 'TENT', 'TERM', 'TERRIBLE', 'TEST', 'TEXT',
+  'THAN', 'THANK', 'THAT',  'THEIR', 'THEM', 'THEME',
+   'THEN', 'THEORY', 'THERE', 'THESE', 'THEY', 'THICK', 'THIN',
+  'THING', 'THINK', 'THIRD', 'THIS', 'THOSE', 'THOUGH', 'THOUGHT', 'THOUSAND',
+  'THREAT', 'THREE', 'THROAT', 'THROUGH', 'THROW', 'THUMB', 'THURSDAY', 'THUS',
+  'TICKET', 'TIDE',  'TIGHT', 'TILL', 'TIME',  'TINY',
+   'TIRED', 'TITLE',  'TOAST', 'TOBACCO', 'TODAY', 
+  'TOGETHER', 'TOILET', 'TOLD', 'TOMATO', 'TOMORROW',  'TONE', 'TONGUE',
+  'TONIGHT',  'TOOL', 'TOOTH',  'TOPIC', 'TOTAL', 'TOUCH',
+  'TOUGH', 'TOUR', 'TOWARD', 'TOWER', 'TOWN',  'TRACE',
+  'TRACK', 'TRADE',  'TRAFFIC', 'TRAIN', 'TRANSFER', 'TRAP', 'TRAVEL',
+  'TREAT', 'TREE', 'TREND', 'TRIAL', 'TRIBE', 'TRICK', 'TRIP', 'TROOP',
+  'TROUBLE', 'TRUCK', 'TRUE', 'TRUST', 'TRUTH',  'TUBE', 'TUESDAY',
+  'TUNE', 'TURN', 'TWICE', 'TWIN',  'TYPE', 'TYPICAL'
+];
+
+// U — everyday words.
+const WORDS_U = [
+  'UGLY', 'ULTIMATE', 'UNABLE', 'UNCLE', 'UNDER',  'UNION', 'UNIQUE',
+  'UNIT', 'UNITED',  'UNKNOWN', 'UNLESS', 'UNTIL',  'UPON',
+  'UPPER', 'UPSET', 'URBAN', 'URGE',   'USED', 'USEFUL',
+  'USER', 'USUAL', 'UTILITY'
+];
+
+// V — a modest family.
+const WORDS_V = [
+  'VACATION', 'VALLEY', 'VALUABLE', 'VALUE',  'VARIOUS', 'VARY', 'VAST',
+  'VEHICLE', 'VENTURE', 'VERB', 'VERY', 'VESSEL', 'VETERAN',  'VICTIM',
+  'VICTORY', 'VIDEO', 'VIEW', 'VILLAGE', 'VINE', 'VIOLENCE', 'VIOLENT', 'VIRTUAL',
+  'VIRUS', 'VISIBLE', 'VISION', 'VISIT', 'VISITOR', 'VITAL', 'VOICE', 'VOLUME',
+  'VOTE'
+];
+
+// W — a long family.
+const WORDS_W = [
+  'WAGE', 'WAIT', 'WAKE', 'WALK', 'WALL', 'WANDER', 'WANT', 
+  'WARM', 'WARN', 'WASH', 'WASTE', 'WATCH', 'WATER', 'WAVE', 
+   'WEAK', 'WEALTH', 'WEAPON', 'WEAR', 'WEATHER',  'WEEK',
+  'WEEKEND', 'WEIGH', 'WEIGHT', 'WELCOME', 'WELL', 'WENT', 'WEST', 
+  'WHAT', 'WHEEL', 'WHEN', 'WHERE', 'WHICH', 'WHILE', 'WHISPER', 'WHITE',
+   'WHOLE', 'WHOM', 'WHOSE',  'WIDE', 'WIDELY', 'WIFE',
+  'WILD', 'WILL',  'WIND', 'WINDOW', 'WINE', 'WING', 'WINNER',
+  'WINTER', 'WIPE', 'WIRE', 'WISE', 'WISH', 'WITH', 'WITHIN', 'WITHOUT',
+  'WITNESS', 'WOLF', 'WOMAN', 'WONDER', 'WOOD', 'WOODEN', 'WOOL', 'WORD',
+  'WORK', 'WORLD', 'WORRY', 'WORTH', 'WOULD', 'WOUND', 'WRAP', 'WRITE',
+  'WRITER', 'WRONG'
+];
+
+// X — a tiny family; these are the only common ones.
+const WORDS_X = [
+  'XRAY', 'XEROX', 'XENON', 'XYLEM'
+];
+
+// Y — a small family.
+const WORDS_Y = [
+  'YARD', 'YEAR', 'YELLOW',    'YIELD', 
+  'YOUNG', 'YOUR', 'YOURSELF', 'YOUTH'
+];
+
+// Z — a small family.
+const WORDS_Z = [
+  'ZEBRA', 'ZERO', 'ZEST', 'ZINC',  'ZONE', 'ZOOM'
+];
+
+// The whole list, one flat array, uppercase throughout.
+export const WORDS = [
+  ...WORDS_A, ...WORDS_B, ...WORDS_C, ...WORDS_D, ...WORDS_E, ...WORDS_F,
+  ...WORDS_G, ...WORDS_H, ...WORDS_I, ...WORDS_J, ...WORDS_K, ...WORDS_L,
+  ...WORDS_M, ...WORDS_N, ...WORDS_O, ...WORDS_P, ...WORDS_Q, ...WORDS_R,
+  ...WORDS_S, ...WORDS_T, ...WORDS_U, ...WORDS_V, ...WORDS_W, ...WORDS_X,
+  ...WORDS_Y, ...WORDS_Z
+];
